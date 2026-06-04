@@ -85,13 +85,14 @@ export function TranscriptPDF({ student, grades, subjects, year }: TranscriptPDF
         </View>
 
         {grades.map(grade => {
+          const subject = subjects.find(s => s.id === grade.subjectId)
           return (
             <View key={grade.id} style={styles.row}>
-              <Text style={styles.colSubject}>Évaluation {grade.evaluationId}</Text>
+              <Text style={styles.colSubject}>{subject?.name ?? '—'}</Text>
               <Text style={styles.colGrade}>
                 {grade.value !== null ? `${grade.value}/20` : 'ABS'}
               </Text>
-              <Text style={styles.colCoeff}>—</Text>
+              <Text style={styles.colCoeff}>{subject?.coefficient ?? '—'}</Text>
             </View>
           )
         })}

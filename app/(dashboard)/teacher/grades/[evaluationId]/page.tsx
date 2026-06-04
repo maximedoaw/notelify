@@ -38,7 +38,7 @@ export default function TeacherGradesPage() {
       <PageHeader title={evaluation.title} subtitle={evaluation.date} action={<StatusBadge status={evaluation.status} />} />
 
       <div className="mt-4">
-        <GradeTable evaluationId={evaluationId} students={students} isLocked={evaluation.status === 'validated'} />
+        <GradeTable evaluationId={evaluationId} students={students} isLocked={evaluation.status === 'validated' || evaluation.status === 'submitted'} />
       </div>
     </div>
   )

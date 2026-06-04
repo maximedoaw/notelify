@@ -68,6 +68,7 @@ export interface GradeHistoryEntry {
 export interface Grade {
   id:           string
   evaluationId: string
+  subjectId?:   string
   studentId:    string
   teacherId:    string
   value:        number | null

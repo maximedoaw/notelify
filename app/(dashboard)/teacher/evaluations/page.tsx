@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/shared/PageHeader'
 import CreateEvaluationDialog from '@/components/evaluations/CreateEvaluationDialog'
 import EditEvaluationDialog from '@/components/evaluations/EditEvaluationDialog'
 import { useEvaluations } from '@/lib/hooks/useEvaluations'
+import { useTeacherSubjects } from '@/lib/hooks/useTeacherSubjects'
 import { usePaginatedSearch } from '@/lib/hooks/usePaginatedSearch'
 import { deleteEvaluation } from '@/lib/firebase/firestore'
 import { SearchBar } from '@/components/shared/SearchBar'
@@ -28,6 +29,7 @@ function formatDate(date: string) {
 
 export default function TeacherEvaluationsPage() {
   const { evaluations, loading, refresh } = useEvaluations()
+  const { subjects, loading: subjectsLoading } = useTeacherSubjects()
   const [editing, setEditing] = useState<Evaluation | null>(null)
   const [editOpen, setEditOpen] = useState(false)
 
@@ -35,13 +37,13 @@ export default function TeacherEvaluationsPage() {
     const haystack = [
       ev.title,
       EVALUATION_TYPE_LABELS[ev.type] ?? ev.type,
-      getSubjectName(ev.subjectId),
+      getSubjectName(ev.subjectId, subjects),
       ev.status,
       ev.date,
       String(ev.coefficient),
     ].join(' ').toLowerCase()
     return haystack.includes(query)
-  }, [])
+  }, [subjects])
 
   const {
     search,
@@ -65,7 +67,7 @@ export default function TeacherEvaluationsPage() {
       <PageHeader
         title="Évaluations"
         subtitle="Vos évaluations"
-        action={<CreateEvaluationDialog subjects={[]} onCreated={refresh} />}
+        action={<CreateEvaluationDialog subjects={subjects} onCreated={refresh} />}
       />
 
       {!loading && evaluations.length > 0 && (
@@ -76,14 +78,18 @@ export default function TeacherEvaluationsPage() {
         />
       )}
 
-      {loading ? (
+      {loading || subjectsLoading ? (
         <p className="text-sm text-stone-400">Chargement…</p>
       ) : evaluations.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon"><ClipboardList size={40} /></EmptyMedia>
             <EmptyTitle>Aucune évaluation</EmptyTitle>
-            <EmptyDescription>Créez votre première évaluation pour commencer.</EmptyDescription>
+            <EmptyDescription>
+              {subjects.length === 0
+                ? 'Aucune matière ne vous a encore été assignée par le DAAC.'
+                : 'Créez votre première évaluation pour commencer.'}
+            </EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : paginated.length === 0 ? (
@@ -109,14 +115,14 @@ export default function TeacherEvaluationsPage() {
                     <td className="px-3 sm:px-4 py-3 font-sans text-sm text-stone-700 font-medium max-w-[180px] sm:max-w-none truncate">
                       {ev.title}
                       <span className="md:hidden block text-xs font-normal text-stone-400 mt-0.5">
-                        {EVALUATION_TYPE_LABELS[ev.type]} · {getSubjectName(ev.subjectId)}
+                        {EVALUATION_TYPE_LABELS[ev.type]} · {getSubjectName(ev.subjectId, subjects)}
                       </span>
                     </td>
                     <td className="hidden md:table-cell px-4 py-3 font-sans text-sm text-stone-500">
                       {EVALUATION_TYPE_LABELS[ev.type] ?? ev.type}
                     </td>
                     <td className="hidden lg:table-cell px-4 py-3 font-sans text-sm text-stone-500">
-                      {getSubjectName(ev.subjectId)}
+                      {getSubjectName(ev.subjectId, subjects)}
                     </td>
                     <td className="px-3 sm:px-4 py-3 font-sans text-sm text-stone-500 whitespace-nowrap">
                       {formatDate(ev.date)}
@@ -137,6 +143,7 @@ export default function TeacherEvaluationsPage() {
                           size="sm"
                           className="font-sans text-xs text-stone-500 hover:text-stone-700"
                           onClick={() => openEdit(ev)}
+                          disabled={ev.status === 'validated' || ev.status === 'submitted'}
                         >
                           <Pencil className="size-3.5 sm:mr-1" />
                           <span className="hidden sm:inline">Modifier</span>
@@ -146,7 +153,12 @@ export default function TeacherEvaluationsPage() {
                           description={`« ${ev.title} » sera définitivement supprimée.`}
                           onConfirm={async () => { if (ev.id) { await deleteEvaluation(ev.id); refresh() } }}
                         >
-                          <Button variant="ghost" size="sm" className="font-sans text-xs text-red-600 hover:text-red-700">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="font-sans text-xs text-red-600 hover:text-red-700"
+                            disabled={ev.status === 'validated' || ev.status === 'submitted'}
+                          >
                             <Trash2 className="size-3.5" />
                             <span className="hidden sm:inline ml-1">Suppr.</span>
                           </Button>
@@ -180,8 +192,9 @@ export default function TeacherEvaluationsPage() {
           if (!open) setEditing(null)
         }}
         onSaved={refresh}
-        subjects={[]}
+        subjects={subjects}
       />
     </div>
   )
 }
+

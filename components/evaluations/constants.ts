@@ -31,7 +31,7 @@ export const DEFAULT_SUBJECTS: Subject[] = [
 ]
 
 export function resolveSubjects(subjects?: Subject[]) {
-  return subjects && subjects.length > 0 ? subjects : DEFAULT_SUBJECTS
+  return subjects ?? DEFAULT_SUBJECTS
 }
 
 export function getSubjectName(subjectId: string, subjects?: Subject[]) {

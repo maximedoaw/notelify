@@ -63,7 +63,7 @@ export function CreateEvaluationDialog({ subjects, onCreated }: CreateEvaluation
     try {
       CreateEvaluationSchema.parse(payload)
       const evalId = await createEvaluation(payload as Parameters<typeof createEvaluation>[0], teacherId)
-      await initGradesForEvaluation(evalId, subject.classId, teacherId)
+      await initGradesForEvaluation(evalId, subject.classId, teacherId, subject.id)
       toast({ title: 'Évaluation créée', description: 'Les notes sont prêtes à être saisies.' })
       form.reset({ coefficient: 1 })
       setStatement('')

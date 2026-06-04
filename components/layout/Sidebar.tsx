@@ -41,7 +41,7 @@ const NAV_ITEMS: Record<Role, NavItem[]> = {
   ],
 }
 
-export function Sidebar() {
+export function Sidebar({ className }: { className?: string }) {
   const { profile } = useAuth()
   const pathname    = usePathname()
 
@@ -50,7 +50,7 @@ export function Sidebar() {
   const items = NAV_ITEMS[profile.role] ?? []
 
   return (
-    <aside className="w-56 bg-white border-r border-stone-200 flex flex-col h-screen sticky top-0 shrink-0">
+    <aside className={cn("hidden md:flex w-56 bg-white border-r border-stone-200 flex-col h-screen sticky top-0 shrink-0", className)}>
 
       {/* Brand */}
       <div className="px-4 py-5 border-b border-stone-200">

@@ -21,12 +21,13 @@ export default function StudentGradesPage() {
   const average = useMemo(() => computeWeightedAverage(grades, subjects), [grades, subjects])
   const mention = getMention(average)
 
-  const byEvaluation = useMemo(() => {
+  const bySubject = useMemo(() => {
     const map = new Map<string, typeof grades>()
     grades.forEach(g => {
-      const arr = map.get(g.evaluationId) ?? []
+      const key = g.subjectId ?? 'unknown'
+      const arr = map.get(key) ?? []
       arr.push(g)
-      map.set(g.evaluationId, arr)
+      map.set(key, arr)
     })
     return map
   }, [grades])
@@ -62,13 +63,14 @@ export default function StudentGradesPage() {
           </div>
 
           <div className="space-y-4">
-            {Array.from(byEvaluation.entries()).map(([evaluationId, subjectGrades]) => {
+            {Array.from(bySubject.entries()).map(([subjectId, subjectGrades]) => {
+              const subject = subjects.find(s => s.id === subjectId)
               return (
-                <div key={evaluationId} className="bg-white border border-stone-200 rounded-xl shadow-card overflow-hidden">
+                <div key={subjectId} className="bg-white border border-stone-200 rounded-xl shadow-card overflow-hidden">
                   <div className="px-4 py-3 border-b border-stone-100 bg-stone-50 flex items-center justify-between">
                     <div>
-                      <p className="font-sans text-sm font-medium text-stone-700">Évaluation</p>
-                      <p className="font-sans text-xs text-stone-400">ID: {evaluationId}</p>
+                      <p className="font-sans text-sm font-medium text-stone-700">{subject?.name ?? '—'}</p>
+                      <p className="font-sans text-xs text-stone-400">{subject?.code} · Coeff. {subject?.coefficient}</p>
                     </div>
                   </div>
                   <table className="w-full">
